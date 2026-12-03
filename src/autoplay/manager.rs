@@ -132,6 +132,11 @@ impl AutoplayManager {
             self.ctx.clone(),
             self.mjai_bus.clone(),
         ));
+        tauri::async_runtime::spawn(crate::autoplay::majsoul::sidebar::sidebar_watcher(
+            self.cfg.clone(),
+            self.ctx.clone(),
+            self.mjai_bus.clone(),
+        ));
 
         loop {
             tokio::select! {
@@ -168,6 +173,11 @@ impl AutoplayManager {
         let delay_cfg = cfg_guard.autoplay.delay.clone();
         let platform_kind = cfg_guard.platform.kind;
         drop(cfg_guard);
+        // The client plays the hands itself (see `majsoul::sidebar`); a bot
+        // press would race its ツモ切り and fail verification.
+        if platform_kind == crate::config::Platform::Majsoul && cfg.hands_off {
+            return;
+        }
 
         // Tenhou's planner needs the bridge's hand at Tenhou tile-index
         // resolution; the slot stays empty on every other platform.

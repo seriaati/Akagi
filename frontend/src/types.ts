@@ -132,6 +132,9 @@ export type MajsoulAutoplayConfig = {
   auto_rematch_break_chance: number
   auto_rematch_break_min_secs: number
   auto_rematch_break_max_secs: number
+  /** Send none of the bot's actions; switch on the client's own
+   *  自動整理/自動和了/鳴きなし/ツモ切り at each hand instead. */
+  hands_off: boolean
 }
 
 /** Pre-click delay model parameters. Mirrors

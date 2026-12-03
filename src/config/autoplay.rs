@@ -250,6 +250,10 @@ pub struct MajsoulAutoplayConfig {
     /// Longest break, seconds. Lengths in between are drawn log-uniform,
     /// so short breaks are more common than long ones.
     pub auto_rematch_break_max_secs: u32,
+    /// Send none of the bot's actions; switch on the client's own 自動整理,
+    /// 自動和了, 鳴きなし and ツモ切り at each hand and let it play. See
+    /// `autoplay::majsoul::sidebar`.
+    pub hands_off: bool,
 }
 
 impl Default for MajsoulAutoplayConfig {
@@ -273,6 +277,7 @@ impl Default for MajsoulAutoplayConfig {
             auto_rematch_break_chance: 0.3,
             auto_rematch_break_min_secs: 30,
             auto_rematch_break_max_secs: 300,
+            hands_off: false,
         }
     }
 }

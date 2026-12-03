@@ -157,7 +157,7 @@ fn is_rule_gold([r, g, b]: [u8; 3]) -> bool {
     r > 140 && g > 110 && b < 140 && i16::from(r) - i16::from(b) > 40
 }
 
-fn coverage(pixels: &[[u8; 3]], colour: fn([u8; 3]) -> bool) -> f64 {
+pub(super) fn coverage(pixels: &[[u8; 3]], colour: fn([u8; 3]) -> bool) -> f64 {
     if pixels.is_empty() {
         return 0.0;
     }
@@ -259,7 +259,7 @@ fn draw_limit(limit: u32, jitter: u32, rng: &mut impl Rng) -> u32 {
 }
 
 /// The pause before a press: log-normal around [`PAUSE_MEDIAN_SECS`].
-fn reading_pause(rng: &mut impl Rng) -> Duration {
+pub(super) fn reading_pause(rng: &mut impl Rng) -> Duration {
     let z: f64 = rng.sample(rand_distr::StandardNormal);
     let secs = (PAUSE_MEDIAN_SECS.ln() + PAUSE_SIGMA * z)
         .exp()
@@ -428,7 +428,7 @@ async fn read_screen(page: &Page) -> anyhow::Result<(Screen, CanvasRect)> {
 }
 
 /// A 16:9-normalised area of the canvas, row by row.
-fn region(
+pub(super) fn region(
     frame: &Frame,
     rect: &CanvasRect,
     (x0, y0, x1, y1): (f64, f64, f64, f64),

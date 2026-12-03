@@ -12,6 +12,7 @@
 
 pub mod coords;
 pub mod rematch;
+pub mod sidebar;
 
 use crate::autoplay::delay::{self, DecisionKind, DelayInput};
 use crate::autoplay::platform::{ActionContext, PlanResult, PlatformAutoplay, Step};
@@ -775,6 +776,7 @@ mod tests {
             auto_rematch_break_chance: 0.0,
             auto_rematch_break_min_secs: 0,
             auto_rematch_break_max_secs: 0,
+            hands_off: false,
         }
     }
 

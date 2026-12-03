@@ -886,6 +886,7 @@ function AutoplayCard({
       auto_rematch_break_chance: 0.3,
       auto_rematch_break_min_secs: 30,
       auto_rematch_break_max_secs: 300,
+      hands_off: false,
     },
     delay: defaultDelayModel(),
     play_temperature: 0,
@@ -933,6 +934,14 @@ function AutoplayCard({
         )}
         {platformIsMajsoul && (
           <>
+            <Toggle
+              label={t('settings.autoplay.hands_off')}
+              value={ap.majsoul.hands_off ?? false}
+              onChange={(v) => setMajsoulField({ hands_off: v })}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t('settings.autoplay.hands_off_help')}
+            </p>
             <Toggle
               label={t('settings.autoplay.auto_rematch')}
               value={ap.majsoul.auto_rematch ?? false}

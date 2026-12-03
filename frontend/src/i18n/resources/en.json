@@ -487,6 +487,8 @@
       "enable_help": "When enabled, Akagi performs the bot's chosen action for you. Requires the Chromium capture mode and a running game tab. On Mahjong Soul the action is clicked on the board; on Tenhou it is sent directly over the game connection; on Riichi City it is injected as the client's own protocol frames through the MITM proxy (no Chromium needed).",
       "platform_note": "These click-timing knobs apply to Mahjong Soul only. Tenhou and Riichi City autoplay send the action over the game connection and do not click, so they use the thinking-time model below but none of the settings above.",
       "requires_chromium": "Autoplay requires the Chromium or Hybrid capture mode.",
+      "hands_off": "Hands-off mode",
+      "hands_off_help": "Send none of the bot's moves. At the start of each hand, switch on the game's own Auto-sort, Auto-win, No calls and Auto-discard toggles and let the game play. Keep the game tab visible: the toggles are read from the screen.",
       "auto_rematch": "Auto rematch",
       "auto_rematch_help": "After a match ends, click through the result screens and press Play Again (再來一場) to queue the same mode. Keep the game tab visible: the buttons are read from the screen.",
       "auto_rematch_limit": "Stop after (matches)",

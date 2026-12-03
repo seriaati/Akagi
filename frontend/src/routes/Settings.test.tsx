@@ -84,6 +84,7 @@ function makeConfig(): AppConfig {
         auto_rematch_break_chance: 0,
         auto_rematch_break_min_secs: 0,
         auto_rematch_break_max_secs: 0,
+        hands_off: false,
       },
       delay: {
         mode: 'legacy',
