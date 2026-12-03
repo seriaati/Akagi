@@ -51,7 +51,7 @@ jobs:
           # run on most user machines without forced glibc upgrades.
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
@@ -65,7 +65,7 @@ jobs:
         with:
           targets: ${{ matrix.target }}
 
-      # macos-14 ships a Homebrew `cargo` shim at /opt/homebrew/bin/cargo
+      # macOS runners ship a Homebrew `cargo` shim at /opt/homebrew/bin/cargo
       # that forwards to `rustup-init`, and Homebrew's bin precedes
       # ~/.cargo/bin in PATH — so plain `cargo <subcmd>` (including
       # `cargo tauri build`) resolves to rustup-init and fails with
@@ -100,7 +100,7 @@ jobs:
       # scope rules (tag pushes can only read caches from the tag ref or
       # the default branch, which here is v2 and never runs this workflow,
       # so a cargo-install cache never hits). We previously used
-      # cargo-bins/cargo-binstall directly, but on macos-14 runners with
+      # cargo-bins/cargo-binstall directly, but on macOS runners with
       # Homebrew rustup pre-installed the `cargo` proxy resolves to
       # rustup-init and `cargo binstall` fails; taiki-e/install-action
       # invokes the binstall binary with an absolute path and avoids that.
