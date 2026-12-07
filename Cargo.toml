@@ -85,6 +85,9 @@ mlua = { version = "0.12.0", features = ["lua54", "vendored", "send", "error-sen
 minisign-verify = "0.2.5"
 # Discord Rich Presence over the local Discord client's IPC socket / named pipe.
 discord-rich-presence = "1.1"
+# Holds an idle/sleep inhibitor while autoplay runs, so the machine does not
+# suspend mid-game.
+keepawake = "0.6"
 # Decodes the CDP screenshots auto-rematch reads the result-screen buttons from.
 png = "0.17"
 

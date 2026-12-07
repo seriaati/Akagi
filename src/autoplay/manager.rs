@@ -1200,6 +1200,16 @@ pub async fn run_autoplay_manager(
     notify: NotifyBus,
     config_dir: std::path::PathBuf,
 ) -> anyhow::Result<()> {
+    // Dropped when the manager exits, which releases the inhibitor.
+    let _awake = keepawake::Builder::default()
+        .idle(true)
+        .sleep(true)
+        .reason("Autoplay running")
+        .app_name("Akagi")
+        .app_reverse_domain("io.github.shinkuan.akagi")
+        .create()
+        .inspect_err(|e| warn!("autoplay: could not inhibit sleep: {e}"))
+        .ok();
     AutoplayManager::new(cfg, ctx, tracker, mjai_bus, notify, config_dir)
         .run(response_bus)
         .await
