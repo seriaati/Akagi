@@ -489,6 +489,7 @@ mod tests {
             MjaiEvent::confirmed_game(
                 Some(vec![12000, 41000, 27000, 20000]),
                 Some(vec![4, 1, 2, 3]),
+                None,
             ),
             &store,
             &history_tx,

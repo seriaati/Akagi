@@ -212,6 +212,12 @@ pub struct GameRecord {
     /// /1000" base term.
     pub our_delta: Option<i32>,
 
+    /// Coins the recorded player won (negative = lost) in this match, from
+    /// the platform's final result. Only Majsoul reports it; `None` for
+    /// other platforms, observer games and records from before this field.
+    #[serde(default)]
+    pub our_coins: Option<i32>,
+
     pub stats: GameStats,
 
     /// Platform-specific match identity (rank room, game/paifu id). `None`
@@ -383,6 +389,7 @@ mod tests {
             final_ranks: vec![1, 2, 3, 4],
             our_rank: Some(1),
             our_delta: Some(5000),
+            our_coins: None,
             stats: GameStats::default(),
             match_info: Some(MatchInfo::Majsoul {
                 game_uuid: Some("u".into()),
@@ -414,6 +421,7 @@ mod tests {
             final_ranks: vec![1, 2, 3, 4],
             our_rank: Some(1),
             our_delta: Some(5000),
+            our_coins: None,
             stats: GameStats::default(),
             match_info: None,
             log_path: "games/01ARZ.mjai.jsonl".into(),
@@ -436,6 +444,7 @@ mod tests {
             final_ranks: vec![],
             our_rank: None,
             our_delta: None,
+            our_coins: None,
             stats: GameStats::default(),
             match_info: None,
             log_path: "x".into(),
@@ -462,6 +471,7 @@ mod tests {
             final_ranks: vec![1, 2, 3, 4],
             our_rank: Some(3),
             our_delta: Some(0),
+            our_coins: None,
             stats: GameStats::default(),
             match_info: None,
             log_path: "games/rec1.mjai.jsonl".into(),

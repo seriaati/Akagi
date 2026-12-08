@@ -292,15 +292,20 @@ pub fn aggregate(input: AggregateInput<'_>) -> Option<GameRecord> {
             reason: GameEndReason::Confirmed,
             final_scores,
             final_ranks,
-        } => Some((final_scores.as_ref(), final_ranks.as_ref())),
+            final_coins,
+        } => Some((
+            final_scores.as_ref(),
+            final_ranks.as_ref(),
+            final_coins.as_ref(),
+        )),
         _ => None,
     });
     let authoritative_scores = authoritative
-        .and_then(|(scores, _)| scores)
+        .and_then(|(scores, _, _)| scores)
         .filter(|scores| scores.len() == n)
         .cloned();
     let authoritative_ranks = authoritative
-        .and_then(|(_, ranks)| ranks)
+        .and_then(|(_, ranks, _)| ranks)
         .filter(|ranks| valid_rank_permutation(ranks, n))
         .cloned();
 
@@ -333,6 +338,11 @@ pub fn aggregate(input: AggregateInput<'_>) -> Option<GameRecord> {
     let final_ranks = authoritative_ranks.unwrap_or_else(|| ranks_from_scores(&cur_scores));
     let our_rank = our_seat.map(|seat| final_ranks[seat as usize]);
     let our_delta = our_seat.map(|seat| cur_scores[seat as usize] - starting);
+    let our_coins = authoritative
+        .and_then(|(_, _, coins)| coins)
+        .filter(|coins| coins.len() == n)
+        .zip(our_seat)
+        .map(|(coins, seat)| coins[seat as usize]);
 
     Some(GameRecord {
         id: id.clone(),
@@ -347,6 +357,7 @@ pub fn aggregate(input: AggregateInput<'_>) -> Option<GameRecord> {
         final_ranks,
         our_rank,
         our_delta,
+        our_coins,
         stats,
         match_info: game_meta.and_then(|meta| meta.match_info),
         log_path: format!("games/{id}.mjai.jsonl"),
@@ -463,6 +474,7 @@ mod tests {
             MjaiEvent::confirmed_game(
                 Some(vec![30000, 25000, 25000, 20000]),
                 Some(vec![1, 2, 3, 4]),
+                None,
             ),
         ];
         let rec = aggregate(AggregateInput {
@@ -596,6 +608,7 @@ mod tests {
             MjaiEvent::confirmed_game(
                 Some(vec![51500, 22500, -2500, 28500]),
                 Some(vec![1, 3, 4, 2]),
+                None,
             ),
         ];
         let rec = aggregate(AggregateInput {
@@ -636,7 +649,7 @@ mod tests {
                 tehais: vec![vec![]; 3],
                 num_players: 3,
             },
-            MjaiEvent::confirmed_game(Some(vec![63000, 43500, -1500]), Some(vec![1, 2, 3])),
+            MjaiEvent::confirmed_game(Some(vec![63000, 43500, -1500]), Some(vec![1, 2, 3]), None),
         ];
         let rec = aggregate(AggregateInput {
             events: &events,
@@ -788,6 +801,7 @@ mod tests {
             MjaiEvent::confirmed_game(
                 Some(vec![12000, 41000, 27000, 20000]),
                 Some(vec![4, 1, 2, 3]),
+                Some(vec![-4000, 3800, 1200, -1000]),
             ),
         ];
         let rec = aggregate(AggregateInput {
@@ -803,6 +817,7 @@ mod tests {
         assert_eq!(rec.final_ranks, vec![4, 1, 2, 3]);
         assert_eq!(rec.our_rank, Some(4));
         assert_eq!(rec.our_delta, Some(-13000));
+        assert_eq!(rec.our_coins, Some(-4000));
         assert_eq!(rec.stats.agari, 1);
     }
 }

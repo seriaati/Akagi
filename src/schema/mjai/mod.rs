@@ -179,6 +179,9 @@ pub enum MjaiEvent {
         final_scores: Option<Vec<i32>>,
         #[serde(skip, default)]
         final_ranks: Option<Vec<u8>>,
+        /// Coins won (negative = lost) per seat, from Majsoul's `gold`.
+        #[serde(skip, default)]
+        final_coins: Option<Vec<i32>>,
     },
 
     /// Non-spec: bot's "no action this turn" reply.
@@ -196,14 +199,20 @@ impl MjaiEvent {
             reason: GameEndReason::Confirmed,
             final_scores: None,
             final_ranks: None,
+            final_coins: None,
         }
     }
 
-    pub fn confirmed_game(final_scores: Option<Vec<i32>>, final_ranks: Option<Vec<u8>>) -> Self {
+    pub fn confirmed_game(
+        final_scores: Option<Vec<i32>>,
+        final_ranks: Option<Vec<u8>>,
+        final_coins: Option<Vec<i32>>,
+    ) -> Self {
         Self::EndGame {
             reason: GameEndReason::Confirmed,
             final_scores,
             final_ranks,
+            final_coins,
         }
     }
 
@@ -212,6 +221,7 @@ impl MjaiEvent {
             reason: GameEndReason::Terminated,
             final_scores: None,
             final_ranks: None,
+            final_coins: None,
         }
     }
 }
@@ -414,6 +424,7 @@ mod tests {
         let end = MjaiEvent::confirmed_game(
             Some(vec![12000, 41000, 27000, 20000]),
             Some(vec![4, 1, 2, 3]),
+            Some(vec![-4000, 3000, 1000, -2000]),
         );
         assert_eq!(
             serde_json::to_string(&end).unwrap(),
@@ -425,6 +436,7 @@ mod tests {
                 reason: GameEndReason::Confirmed,
                 final_scores: None,
                 final_ranks: None,
+                final_coins: None,
             }
         ));
     }

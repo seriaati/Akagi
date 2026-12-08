@@ -315,7 +315,12 @@ impl MajsoulBridge {
                     parse_game_end_standings(&msg.payload, self.num_players)
                         .map(|(scores, ranks)| (Some(scores), Some(ranks)))
                         .unwrap_or((None, None));
-                vec![MjaiEvent::confirmed_game(final_scores, final_ranks)]
+                let final_coins = parse_game_end_coins(&msg.payload, self.num_players);
+                vec![MjaiEvent::confirmed_game(
+                    final_scores,
+                    final_ranks,
+                    final_coins,
+                )]
             }
             (MessageType::Notify, METHOD_NOTIFY_GAME_TERMINATE) => {
                 info!(
@@ -1328,6 +1333,27 @@ fn parse_game_end_standings(payload: &JsonValue, num_players: u8) -> Option<(Vec
         scores.into_iter().collect::<Option<Vec<_>>>()?,
         ranks.into_iter().collect::<Option<Vec<_>>>()?,
     ))
+}
+
+/// Per-seat coin change (`gold`) from `result.players`. Kept apart from
+/// [`parse_game_end_standings`] so a payload without `gold` still yields
+/// standings.
+fn parse_game_end_coins(payload: &JsonValue, num_players: u8) -> Option<Vec<i32>> {
+    let n = usize::from(num_players);
+    let players = payload.pointer("/result/players")?.as_array()?;
+    if players.len() != n {
+        return None;
+    }
+    let mut coins = vec![None; n];
+    for player in players {
+        let seat = usize::try_from(player.get("seat")?.as_u64()?).ok()?;
+        let gold = i32::try_from(player.get("gold")?.as_i64()?).ok()?;
+        if seat >= n || coins[seat].is_some() {
+            return None;
+        }
+        coins[seat] = Some(gold);
+    }
+    coins.into_iter().collect()
 }
 
 /// Parse `data.scores` into a `Vec<i32>` of native length (3 for sanma, 4 for
@@ -4176,10 +4202,10 @@ mod tests {
             payload: json!({
                 "result": {
                     "players": [
-                        { "seat": 1, "total_point":  33800, "part_point_1": 43800 },
-                        { "seat": 3, "total_point":   4700, "part_point_1": 24700 },
-                        { "seat": 0, "total_point":  -9500, "part_point_1": 20500 },
-                        { "seat": 2, "total_point": -29000, "part_point_1": 11000 },
+                        { "seat": 1, "total_point":  33800, "part_point_1": 43800, "gold":  3800 },
+                        { "seat": 3, "total_point":   4700, "part_point_1": 24700, "gold":  1470 },
+                        { "seat": 0, "total_point":  -9500, "part_point_1": 20500, "gold": -1950 },
+                        { "seat": 2, "total_point": -29000, "part_point_1": 11000, "gold": -4000 },
                     ]
                 }
             }),
@@ -4192,8 +4218,10 @@ mod tests {
                 reason: crate::schema::GameEndReason::Confirmed,
                 final_scores: Some(scores),
                 final_ranks: Some(ranks),
+                final_coins: Some(coins),
             } if scores == &[20500, 43800, 11000, 24700]
                 && ranks == &[3, 1, 4, 2]
+                && coins == &[-1950, 3800, -4000, 1470]
         ));
         assert_eq!(
             serde_json::to_string(&events[0]).unwrap(),
