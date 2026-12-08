@@ -42,11 +42,17 @@
 //!
 //! With `majsoul.auto_rematch_quit`, a run that reaches its limit quits
 //! Akagi, which also closes a browser it launched.
+//!
+//! The watcher also keeps the device awake from the start of a match with
+//! autoplay on until the run ends — on every platform, where without
+//! auto-rematch a run is a single match. A match that ends by termination
+//! ends the run too; a reconnect starts a new one.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use chromiumoxide::page::Page;
+use keepawake::KeepAwake;
 use rand::Rng;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::RwLock;
@@ -201,18 +207,28 @@ async fn enabled(cfg: &Arc<RwLock<AppConfig>>) -> bool {
 /// match (disconnect, abandoned) never rematches.
 pub async fn rematch_watcher(cfg: Arc<RwLock<AppConfig>>, ctx: Arc<AutoplayContext>, bus: MjaiBus) {
     let mut rx = bus.subscribe();
-    // Matches finished in the current run of rematches, and the limit
-    // drawn for that run.
+    // Matches finished in the current run of rematches, the limit drawn
+    // for that run, and the run's sleep inhibitor (released on drop).
     let mut played = 0u32;
     let mut run_limit: Option<u32> = None;
+    let mut awake: Option<KeepAwake> = None;
     loop {
         match rx.recv().await {
+            Ok(MjaiEvent::StartGame { .. }) => {
+                if awake.is_none() && cfg.read().await.autoplay.enabled {
+                    awake = keep_awake();
+                }
+            }
+            Ok(MjaiEvent::EndGame {
+                reason: GameEndReason::Terminated,
+                ..
+            }) => awake = None,
             Ok(MjaiEvent::EndGame {
                 reason: GameEndReason::Confirmed,
                 ..
             }) => {
                 if !enabled(&cfg).await {
-                    (played, run_limit) = (0, None);
+                    (played, run_limit, awake) = (0, None, None);
                     continue;
                 }
                 played += 1;
@@ -233,7 +249,7 @@ pub async fn rematch_watcher(cfg: Arc<RwLock<AppConfig>>, ctx: Arc<AutoplayConte
                 });
                 if limit_reached(played, limit) {
                     info!("auto-rematch: {played} of {limit} matches played, not queueing again");
-                    (played, run_limit) = (0, None);
+                    (played, run_limit, awake) = (0, None, None);
                     if quit {
                         info!(
                             "auto-rematch: run over, quitting in {}s",
@@ -246,13 +262,25 @@ pub async fn rematch_watcher(cfg: Arc<RwLock<AppConfig>>, ctx: Arc<AutoplayConte
                     continue;
                 }
                 if !click_through(&cfg, &ctx).await {
-                    (played, run_limit) = (0, None);
+                    (played, run_limit, awake) = (0, None, None);
                 }
             }
             Ok(_) | Err(RecvError::Lagged(_)) => {}
             Err(RecvError::Closed) => return,
         }
     }
+}
+
+fn keep_awake() -> Option<KeepAwake> {
+    keepawake::Builder::default()
+        .idle(true)
+        .sleep(true)
+        .reason("Autoplay running")
+        .app_name("Akagi")
+        .app_reverse_domain("io.github.shinkuan.akagi")
+        .create()
+        .inspect_err(|e| warn!("autoplay: could not inhibit sleep: {e}"))
+        .ok()
 }
 
 fn max_confirms(page_url: &str) -> u32 {
