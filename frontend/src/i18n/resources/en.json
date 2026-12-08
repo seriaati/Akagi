@@ -49,6 +49,7 @@
       "rank": "Rank",
       "end_score": "End Score",
       "pt": "PT",
+      "coins": "Coins",
       "names": "Players",
       "delete": "Delete"
     },

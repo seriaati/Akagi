@@ -49,6 +49,7 @@
       "rank": "順位",
       "end_score": "終局点数",
       "pt": "PT",
+      "coins": "コイン",
       "names": "対戦相手",
       "delete": "削除"
     },

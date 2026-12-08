@@ -52,6 +52,10 @@ function modeLabel(record: GameRecord, t: (k: string) => string): string {
   return `${players} · ${mode}`
 }
 
+function signColor(n: number): string {
+  return n > 0 ? 'text-emerald-500' : n < 0 ? 'text-red-500' : ''
+}
+
 export function GameList({
   records,
   rule,
@@ -205,6 +209,9 @@ export function GameList({
                   {t('history.table.end_score')}
                 </TableHead>
                 <TableHead className="text-right">{t('history.table.pt')}</TableHead>
+                <TableHead className="text-right">
+                  {t('history.table.coins')}
+                </TableHead>
                 <TableHead className="w-20" />
               </TableRow>
             </TableHeader>
@@ -214,6 +221,7 @@ export function GameList({
                 const score =
                   r.our_seat == null ? null : r.final_scores[r.our_seat]
                 const room = roomLabelKey(r.match_info)
+                const coins = r.our_coins ?? null
                 return (
                   <TableRow
                     key={r.id}
@@ -235,16 +243,16 @@ export function GameList({
                       {score == null ? '—' : score.toLocaleString()}
                     </TableCell>
                     <TableCell
-                      className={
-                        'text-right font-mono ' +
-                        (pt > 0
-                          ? 'text-emerald-500'
-                          : pt < 0
-                            ? 'text-red-500'
-                            : '')
-                      }
+                      className={'text-right font-mono ' + signColor(pt)}
                     >
                       {r.our_rank == null ? '—' : pt.toFixed(1)}
+                    </TableCell>
+                    <TableCell
+                      className={'text-right font-mono ' + signColor(coins ?? 0)}
+                    >
+                      {coins == null
+                        ? '—'
+                        : coins.toLocaleString(undefined, { signDisplay: 'exceptZero' })}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="inline-flex gap-0.5">

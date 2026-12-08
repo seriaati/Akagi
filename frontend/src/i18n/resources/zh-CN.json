@@ -49,6 +49,7 @@
       "rank": "顺位",
       "end_score": "终局点数",
       "pt": "PT",
+      "coins": "铜币",
       "names": "对战玩家",
       "delete": "删除"
     },

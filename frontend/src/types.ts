@@ -712,6 +712,8 @@ export type GameRecord = {
   our_rank: number | null
   /** `final_score - starting_score` (4p:25000, 3p:35000). */
   our_delta: number | null
+  /** Coins won (negative = lost). Majsoul only; absent/null elsewhere and on older records. */
+  our_coins?: number | null
   stats: GameStats
   /** Absent/null on records from before this field existed. */
   match_info?: MatchInfo | null
