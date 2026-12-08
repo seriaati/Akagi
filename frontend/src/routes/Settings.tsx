@@ -883,6 +883,7 @@ function AutoplayCard({
       auto_rematch: false,
       auto_rematch_limit: 0,
       auto_rematch_limit_jitter: 2,
+      auto_rematch_quit: false,
       auto_rematch_break_chance: 0.3,
       auto_rematch_break_min_secs: 30,
       auto_rematch_break_max_secs: 300,
@@ -985,6 +986,18 @@ function AutoplayCard({
                     }
                   />
                 </Field>
+                {(ap.majsoul.auto_rematch_limit ?? 0) > 0 && (
+                  <>
+                    <Toggle
+                      label={t('settings.autoplay.auto_rematch_quit')}
+                      value={ap.majsoul.auto_rematch_quit ?? false}
+                      onChange={(v) => setMajsoulField({ auto_rematch_quit: v })}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {t('settings.autoplay.auto_rematch_quit_help')}
+                    </p>
+                  </>
+                )}
                 <Field
                   label={t('settings.autoplay.auto_rematch_break_chance')}
                   hint={t('settings.autoplay.auto_rematch_break_hint')}

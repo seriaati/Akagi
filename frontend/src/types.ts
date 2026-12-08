@@ -128,6 +128,8 @@ export type MajsoulAutoplayConfig = {
   auto_rematch_limit: number
   /** Each run's limit is drawn within ± this many matches of it. */
   auto_rematch_limit_jitter: number
+  /** Quit Akagi (and the browser it launched) once a run hits its limit. */
+  auto_rematch_quit: boolean
   /** Chance, 0–1, of a break before pressing 再來一場. */
   auto_rematch_break_chance: number
   auto_rematch_break_min_secs: number

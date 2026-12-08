@@ -39,6 +39,9 @@
 //! within `auto_rematch_limit_jitter` of it. A run ends — and the count
 //! starts over with the next match — at the limit, when a rematch fails,
 //! or when a match ends with auto-rematch off.
+//!
+//! With `majsoul.auto_rematch_quit`, a run that reaches its limit quits
+//! Akagi, which also closes a browser it launched.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -124,6 +127,9 @@ const POLL: Duration = Duration::from_secs(1);
 /// The end screens take well under this even when read slowly by hand.
 /// A break adds its own length.
 const GIVE_UP_AFTER: Duration = Duration::from_secs(180);
+/// Wait before quitting at the end of a run, so the history recorder,
+/// which finalises on the same `EndGame`, writes the last match first.
+const QUIT_GRACE: Duration = Duration::from_secs(5);
 /// Median of the pause before each press, seconds, and its log-normal
 /// sigma; the draw is clamped to [`PAUSE_RANGE_SECS`].
 const PAUSE_MEDIAN_SECS: f64 = 1.4;
@@ -210,9 +216,13 @@ pub async fn rematch_watcher(cfg: Arc<RwLock<AppConfig>>, ctx: Arc<AutoplayConte
                     continue;
                 }
                 played += 1;
-                let (limit, jitter) = {
+                let (limit, jitter, quit) = {
                     let m = &cfg.read().await.autoplay.majsoul;
-                    (m.auto_rematch_limit, m.auto_rematch_limit_jitter)
+                    (
+                        m.auto_rematch_limit,
+                        m.auto_rematch_limit_jitter,
+                        m.auto_rematch_quit,
+                    )
                 };
                 let limit = *run_limit.get_or_insert_with(|| {
                     let drawn = draw_limit(limit, jitter, &mut rand::rng());
@@ -224,6 +234,15 @@ pub async fn rematch_watcher(cfg: Arc<RwLock<AppConfig>>, ctx: Arc<AutoplayConte
                 if limit_reached(played, limit) {
                     info!("auto-rematch: {played} of {limit} matches played, not queueing again");
                     (played, run_limit) = (0, None);
+                    if quit {
+                        info!(
+                            "auto-rematch: run over, quitting in {}s",
+                            QUIT_GRACE.as_secs()
+                        );
+                        tokio::time::sleep(QUIT_GRACE).await;
+                        ctx.quit.notify_one();
+                        return;
+                    }
                     continue;
                 }
                 if !click_through(&cfg, &ctx).await {

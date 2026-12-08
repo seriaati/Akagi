@@ -495,6 +495,8 @@
       "auto_rematch_limit_hint": "連續打滿這麼多場後停止再來一場（包含你自己開始的那一場），最後的結算畫面會留給你處理。0 表示無上限。",
       "auto_rematch_limit_jitter": "上限浮動（± 局）",
       "auto_rematch_limit_jitter_hint": "每輪在上限上下這麼多局之內隨機停下，最少 1 局。無上限時忽略。",
+      "auto_rematch_quit": "打完後關閉 Akagi",
+      "auto_rematch_quit_help": "打滿場數後關閉 Akagi，以及由 Akagi 開啟的瀏覽器，不再停在結算畫面。",
       "auto_rematch_break_chance": "休息機率（%）",
       "auto_rematch_break_hint": "按「再來一場」前，在最後的結算畫面停留一段時間的機率。短休息比長休息更常見。",
       "auto_rematch_break_min_secs": "最短休息（秒）",

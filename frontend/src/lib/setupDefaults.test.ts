@@ -63,6 +63,7 @@ function makeConfig(over: {
         auto_rematch: false,
         auto_rematch_limit: 0,
         auto_rematch_limit_jitter: 0,
+        auto_rematch_quit: false,
         auto_rematch_break_chance: 0,
         auto_rematch_break_min_secs: 0,
         auto_rematch_break_max_secs: 0,

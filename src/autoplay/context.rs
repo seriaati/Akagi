@@ -53,6 +53,9 @@ pub struct AutoplayContext {
     /// interleave their mouse events. Take it before the `page` read lock,
     /// never while holding it.
     pub input: tokio::sync::Mutex<()>,
+    /// Signalled when autoplay is done and Akagi should exit; `lib::run`
+    /// waits on it and shuts down as on ctrl_c.
+    pub quit: tokio::sync::Notify,
 }
 
 impl AutoplayContext {

@@ -356,16 +356,20 @@ pub fn run() {
                     });
                 }
 
-                // Terminal ctrl_c → stop capture, then exit. Installing this
-                // handler replaces the default SIGINT action, so it must exit
-                // itself or ctrl_c does nothing. Capture is stopped first so
-                // the launched browser is terminated rather than orphaned;
-                // the wait covers its SIGTERM → SIGKILL grace (7s worst case).
+                // Terminal ctrl_c, or autoplay's quit request → stop capture,
+                // then exit. Installing the ctrl_c handler replaces the default
+                // SIGINT action, so it must exit itself or ctrl_c does nothing.
+                // Capture is stopped first so the launched browser is
+                // terminated rather than orphaned; the wait covers its
+                // SIGTERM → SIGKILL grace (7s worst case).
                 let stop_state = state.clone();
                 let exit_handle = app.handle().clone();
+                let quit_ctx = state.autoplay_context.clone();
                 tauri::async_runtime::spawn(async move {
-                    let _ = tokio::signal::ctrl_c().await;
-                    info!("ctrl_c received, shutting down");
+                    tokio::select! {
+                        _ = tokio::signal::ctrl_c() => info!("ctrl_c received, shutting down"),
+                        _ = quit_ctx.quit.notified() => info!("autoplay asked to quit, shutting down"),
+                    }
                     ipc::capture_supervisor::stop_and_wait(
                         &stop_state,
                         std::time::Duration::from_secs(8),

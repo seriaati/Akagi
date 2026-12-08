@@ -495,6 +495,8 @@
       "auto_rematch_limit_hint": "この回数だけ連続で対局したら再戦を止めます（自分で始めた対局も含む）。最後の結果画面はそのまま残ります。0で無制限。",
       "auto_rematch_limit_jitter": "上限のばらつき（± 対局）",
       "auto_rematch_limit_jitter_hint": "毎回、上限からこの対局数以内のランダムな回数で止めます（最低1）。上限なしの場合は無視されます。",
+      "auto_rematch_quit": "終了後に Akagi を閉じる",
+      "auto_rematch_quit_help": "最後の対局が終わったら、結果画面を残さずに Akagi と Akagi が起動したブラウザを閉じます。",
       "auto_rematch_break_chance": "休憩の確率（%）",
       "auto_rematch_break_hint": "再戦ボタンを押す前に、最後の結果画面をしばらく表示したままにする確率です。短い休憩ほど多くなります。",
       "auto_rematch_break_min_secs": "最短の休憩（秒）",

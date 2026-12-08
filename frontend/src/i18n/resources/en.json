@@ -495,6 +495,8 @@
       "auto_rematch_limit_hint": "Stop rematching after this many matches in a row, counting the one you started. The last result screen is left for you. 0 = no limit.",
       "auto_rematch_limit_jitter": "Limit variation (± matches)",
       "auto_rematch_limit_jitter_hint": "Each run stops at a random count within this many matches of the limit, never below 1. Ignored when there is no limit.",
+      "auto_rematch_quit": "Quit when the run ends",
+      "auto_rematch_quit_help": "After the last match, close Akagi and the browser it launched instead of leaving the result screen up.",
       "auto_rematch_break_chance": "Break chance (%)",
       "auto_rematch_break_hint": "Chance of leaving the last result screen up for a while before pressing Play Again. Short breaks are more common than long ones.",
       "auto_rematch_break_min_secs": "Shortest break (s)",

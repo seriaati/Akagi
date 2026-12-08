@@ -242,6 +242,9 @@ pub struct MajsoulAutoplayConfig {
     /// matches (never below 1), so runs do not all stop at the same count.
     /// Ignored when there is no limit.
     pub auto_rematch_limit_jitter: u32,
+    /// Once a run reaches its limit, quit Akagi instead of leaving the last
+    /// result screen up. Stopping capture closes a browser Akagi launched.
+    pub auto_rematch_quit: bool,
     /// Chance, 0.0–1.0, of a break on the last result screen before
     /// 再來一場 is pressed.
     pub auto_rematch_break_chance: f64,
@@ -274,6 +277,7 @@ impl Default for MajsoulAutoplayConfig {
             auto_rematch: false,
             auto_rematch_limit: 0,
             auto_rematch_limit_jitter: 2,
+            auto_rematch_quit: false,
             auto_rematch_break_chance: 0.3,
             auto_rematch_break_min_secs: 30,
             auto_rematch_break_max_secs: 300,
