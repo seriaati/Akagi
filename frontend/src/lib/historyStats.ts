@@ -52,6 +52,9 @@ export type AggregateStats = {
   ranksum: number // for avg rank
   ranksum_count: number
   tobi_count: number
+
+  net_coins: number
+  coins_count: number // games with a recorded coin delta
 }
 
 const ZERO_STATS: GameStats = {
@@ -118,6 +121,8 @@ export function aggregateStats(records: GameRecord[]): AggregateStats {
   let ranksum = 0
   let ranksum_count = 0
   let tobi_count = 0
+  let net_coins = 0
+  let coins_count = 0
 
   for (const r of records) {
     games += 1
@@ -130,6 +135,10 @@ export function aggregateStats(records: GameRecord[]): AggregateStats {
       ranks[r.our_rank - 1] += 1
       ranksum += r.our_rank
       ranksum_count += 1
+    }
+    if (r.our_coins != null) {
+      net_coins += r.our_coins
+      coins_count += 1
     }
     if (r.our_seat != null) {
       const score = r.final_scores[r.our_seat]
@@ -175,6 +184,8 @@ export function aggregateStats(records: GameRecord[]): AggregateStats {
     ranksum,
     ranksum_count,
     tobi_count,
+    net_coins,
+    coins_count,
   }
 }
 

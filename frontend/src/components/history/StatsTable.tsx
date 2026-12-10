@@ -104,6 +104,16 @@ export function StatsTable({ stats }: { stats: AggregateStats }) {
                   <td className="px-3 py-1.5 font-mono">
                     {fmtNum(avgRank(stats))}
                   </td>
+                  <td className="px-3 py-1.5 text-muted-foreground">
+                    {t('history.stat.net_coins')}
+                  </td>
+                  <td className="px-3 py-1.5 font-mono">
+                    {stats.coins_count === 0
+                      ? '—'
+                      : stats.net_coins.toLocaleString(undefined, {
+                          signDisplay: 'exceptZero',
+                        })}
+                  </td>
                 </tr>
                 {ranksRow}
               </tbody>

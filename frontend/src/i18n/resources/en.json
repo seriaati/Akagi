@@ -78,7 +78,8 @@
       "rank3": "3rd",
       "rank4": "4th",
       "tobi": "Tobi",
-      "avg_rank": "Avg rank"
+      "avg_rank": "Avg rank",
+      "net_coins": "Net coins"
     },
     "detail": {
       "title": "Game Summary",
